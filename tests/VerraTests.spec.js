@@ -1,6 +1,18 @@
 import { test } from '@playwright/test';
 import { HomePage } from '../pages/home.page';
 import { RegisterPage } from '../pages/register.page';
+import { ConfirmEmailPage } from '../pages/confirmEmail.page';
+
+const validEmail = 'aa@aa.com';
+const password = 'Madrid.25';
+const nif = 'NIF';
+const number = '71482899A';
+const address = 'Address';
+const country = 'España';
+const state = 'Madrid';
+const city = 'City';
+const postalCode = '28020';
+const mobile = '696399355';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -20,7 +32,6 @@ test('Page Load Verification', async ({page}) => {
 test('Email Validation and Confirmation', async ({page}) => {
   const registerPage = new RegisterPage(page);
   const notValidEmail = 'notValidEmail';
-  const validEmail = 'aa@aa.com';
   const validEmail2 = 'aabb@aabb.com';
 
   await test.step('Invalid Email Format', async () => {
@@ -42,7 +53,6 @@ test('Email Validation and Confirmation', async ({page}) => {
 
 test('Password Validation and Confirmation', async ({page}) => {
   const registerPage = new RegisterPage(page);
-  const password = 'password';
   const password2 = 'password2';
 
   await test.step('Non-matching Passwords', async () => {
@@ -71,8 +81,6 @@ test('Personal Data (ID Document, Name, Surnames) Validation', async ({page}) =>
   });
 
   await test.step('Enter the NIF or Passport number as per the selection', async () => {
-    const number = '71482899A';
-    const nif = 'NIF';
     const passport = 'Pasaporte'
 
     await registerPage.fillDocumentNumber(nif, number);
@@ -100,19 +108,49 @@ test('Address and Contact Information Validation', async ({page}) => {
     await registerPage.clickOnContinueButton();
     await registerPage.assertMandatoryFieldsOfContactDirections(false);
   });
-  
-  await test.step('Enter valid address data and ensure the fields accept the input.', async () => {
-    const address = 'Address';
-    const country = 'España';
-    const state = 'Madrid';
-    const city = 'City';
-    const postalCode = '28020';
-    const mobile = '666666666';
 
+  await test.step('Enter valid address data and ensure the fields accept the input.', async () => {
     await registerPage.assertRegisterPage();
     await registerPage.fillcontactDirectionsFields(address, country, state, city, postalCode, mobile);
     await registerPage.clickOnContinueButton();
     await registerPage.assertMandatoryFieldsOfContactDirections(true);
     
+  });
+});
+
+test('Submit Button Behavior', async ({page}) => {
+  const registerPage = new RegisterPage(page);
+  const name = 'Guillermo';
+  const lastName = 'Rodriguez';
+  
+  await test.step('Verify cannot proceed to the next step if there are validation errors.', async () => {
+    await registerPage.clickOnContinueButton();
+    await registerPage.assertMandatoryFieldsOfContactDirections(false);
+  });
+  
+  await test.step('Complete the form with valid data and check that can go to the next section of the signup process.', async () => {
+    const confirmEmailPage = new ConfirmEmailPage(page);
+
+    await registerPage.assertRegisterPage();
+
+    await registerPage.fillUserEmail(validEmail, validEmail);
+    await registerPage.fillUserPassword(password, password);
+    await registerPage.fillDocumentNumber(nif, number);
+    await registerPage.fillNameAndLastName(name, lastName);
+    await registerPage.selectNoHasSecondLastNameOption();
+    await registerPage.fillcontactDirectionsFields(address, country, state, city, postalCode, mobile);
+
+    await registerPage.acceptLegalConditions();
+
+    await registerPage.assertEmailNoErrorAppears();
+    await registerPage.assertPasswordNoErrorAppears();
+    await registerPage.assertDocumentTypeIsFilled(nif, number);
+    await registerPage.assertIfNoHasSecondLastNameCheckBoxIsSelected(true);
+    await registerPage.assertLastNameIsEnabled(true);
+    await registerPage.assertMandatoryFieldsOfContactDirections(true);
+
+    await registerPage.clickOnContinueButton();
+    
+    await confirmEmailPage.assertConfirmEmailPage();
   });
 });

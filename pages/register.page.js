@@ -23,6 +23,8 @@ export class RegisterPage {
         this.individualInput = page.getByPlaceholder('Ej: 01234567L');
         this.typeDocumentSelect = page.getByLabel('Tipo de documento');
         this.documentTypeInput = page.getByRole('textbox', { name: 'NIF / Pasaporte' });
+        this.nameInput = page.getByRole('textbox', { name: 'Nombre Nombre' });
+        this.firstLastNameInput = page.getByRole('textbox', { name: 'Primer apellido' });
         this.lastNameInput = page.getByRole('textbox', { name: 'Segundo apellido' });
         this.noHasSecondLastNameCheckBox = page.getByRole('checkbox', { name: 'No tengo segundo apellido' });
         this.continueButton = page.getByRole('button', { name: 'Continuar' });
@@ -36,6 +38,7 @@ export class RegisterPage {
         this.notValidCityMessage = page.locator('#City-error');
         this.notValidPostalCodeMessage = page.locator('#PostalCode-error');
         this.notValidMobilPhoneMessage = page.locator('#MobilePhone-error');
+        this.acceptLegalConditionsButton = page.getByRole('checkbox', { name: 'Declaro que he leído y acepto' });
     }
     
     async acceptCookies() {
@@ -74,6 +77,11 @@ export class RegisterPage {
         await this.documentTypeInput.press('Enter');
     }
 
+    async fillNameAndLastName(name, lastName) {
+        await this.nameInput.fill(name);
+        await this.firstLastNameInput.fill(lastName);
+    }
+
     async selectNoHasSecondLastNameOption() {
         await this.noHasSecondLastNameCheckBox.click();
     }
@@ -85,10 +93,16 @@ export class RegisterPage {
         await this.cityInput.fill(city);
         await this.postalCodeInput.fill(postalCode);
         await this.mobilePhoneInput.fill(mobile);
+        await this.mobilePhoneInput.press('Enter');
     }
 
     async clickOnContinueButton() {
         await this.continueButton.click();
+    }
+
+    async acceptLegalConditions() {
+        await this.acceptLegalConditionsButton.click();
+        await expect(this.acceptLegalConditionsButton).toBeChecked();
     }
 
     async assertRegisterPage() {
